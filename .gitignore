@@ -1,0 +1,6 @@
+# Umgebung
+.venv/
+__pycache__/
+
+# Bleibt auf meinem Rechner
+GitHub_Ignore/
