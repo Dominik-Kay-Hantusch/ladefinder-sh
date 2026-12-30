@@ -1,3 +1,4 @@
+import json
 import pandas as pd
 from pathlib import Path
 import numpy as np
@@ -99,3 +100,8 @@ for zeile in plz_mittel.itertuples():
     ergebnis[zeile.Postleitzahl] = liste
 
 print(len(ergebnis))
+
+# Export for the website (works offline)
+inhalt = "const plz_index = " + json.dumps(ergebnis, ensure_ascii=False, indent=2) + ";"
+(Path(__file__).parent / "daten.js").write_text(inhalt, encoding="utf-8")
+print(ergebnis["24943"])
