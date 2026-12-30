@@ -51,6 +51,10 @@ print(saeulen_sh_filtered.shape)
 saeulen_alle = saeulen_sh_filtered[saeulen_sh_filtered["Status"] == "In Betrieb"]
 print(saeulen_alle.shape)
 
+# Build display name and full address. Operator as fallback
+saeulen_alle["Name"] = saeulen_alle["Anzeigename (Karte)"].fillna(saeulen_alle["Betreiber"]).str.strip()
+saeulen_alle["Adresse"] = saeulen_alle["Straße"] + " " + saeulen_alle["Hausnummer"] + ", " + saeulen_alle["Postleitzahl"] + " " + saeulen_alle["Ort"]
+
 # Default view: fast charging only, min. 50 kW (max. 20-25 minutes between two visits)
 saeulen_schnell = saeulen_alle[(saeulen_alle["Art der Ladeeinrichtung"] == "Schnellladeeinrichtung") & (saeulen_alle["Nennleistung Ladeeinrichtung [kW]"] >= 50)]
 print(saeulen_schnell.shape)
@@ -89,6 +93,9 @@ ergebnis = {}
 for zeile in plz_mittel.itertuples():
     km = entfernung_km(zeile.Breitengrad, zeile.Längengrad, saeulen_schnell["Breitengrad"], saeulen_schnell["Längengrad"])
     next_opt = saeulen_schnell.assign(km=km).drop_duplicates(subset=["Straße", "Hausnummer", "Ort"]).nsmallest(3, "km")
-    ergebnis[zeile.Postleitzahl] = next_opt
+    liste = []
+    for saeule in next_opt.itertuples():
+        liste.append({"name": saeule.Name, "adresse": saeule.Adresse, "km": f"{saeule.km:.1f}".replace(".", ",")})
+    ergebnis[zeile.Postleitzahl] = liste
 
 print(len(ergebnis))
