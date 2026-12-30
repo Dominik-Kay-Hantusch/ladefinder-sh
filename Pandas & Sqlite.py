@@ -1,5 +1,6 @@
 import pandas as pd
 from pathlib import Path
+import numpy as np
 
 ordner = Path(__file__).parent / "GitHub_Ignore"
 
@@ -29,3 +30,44 @@ print(plz_sh_filtered["Postleitzahl"].nunique())
 
 # Aggregate to one reference point per postal code (mean of all localities).
 # plz_sh_filtered keeps the individual localities for the optional place selection.
+plz_mittel = plz_sh_filtered.groupby("Postleitzahl", as_index=False)[["Breitengrad", "Längengrad"]].mean()
+print(plz_mittel.shape)
+
+
+print(saeulen_sh.columns.tolist())
+
+
+# Select targets (saeulen_sh)
+saeulen_sh_filtered = saeulen_sh[[
+    "Ladeeinrichtungs-ID", "Betreiber", "Anzeigename (Karte)", "Status",
+    "Art der Ladeeinrichtung", "Anzahl Ladepunkte", "Nennleistung Ladeeinrichtung [kW]",
+    "Straße", "Hausnummer", "Adresszusatz", "Postleitzahl", "Ort", "Breitengrad", "Längengrad",
+    "Standortbezeichnung", "Informationen zum Parkraum", "Bezahlsysteme",
+    "Öffnungszeiten"
+]]
+print(saeulen_sh_filtered.shape)
+
+# Keep only stations in operation (emergency view: all charging speeds)
+saeulen_alle = saeulen_sh_filtered[saeulen_sh_filtered["Status"] == "In Betrieb"]
+print(saeulen_alle.shape)
+
+# Default view: fast charging only, min. 50 kW (max. 20-25 minutes between two visits)
+saeulen_schnell = saeulen_alle[(saeulen_alle["Art der Ladeeinrichtung"] == "Schnellladeeinrichtung") & (saeulen_alle["Nennleistung Ladeeinrichtung [kW]"] >= 50)]
+print(saeulen_schnell.shape)
+
+# npy-test
+# print(np.sqrt(25))
+
+# Beeline to km
+# For such a small area like SH, Pythagoras is sufficient. 
+# For all of Germany, I probably would try to use the Haversine formula, because the 65 kilometers wouldn't be accurate everywhere.
+
+# Distance in km (Pythagoras, flat approximation for Schleswig-Holstein)
+def entfernung_km(breite1, laenge1, breite2, laenge2):
+    nord_sued = (breite2 - breite1) * 111
+    ost_west = (laenge2 - laenge1) * 65
+    return np.sqrt(nord_sued ** 2 + ost_west ** 2)
+
+# test
+print("Hamburg bis Lübeck in Km:")
+print(entfernung_km(53.5511, 9.9937, 53.8655, 10.6866))
