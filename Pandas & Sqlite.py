@@ -81,8 +81,15 @@ print(start)
 km = entfernung_km(start["Breitengrad"], start["Längengrad"], saeulen_schnell["Breitengrad"], saeulen_schnell["Längengrad"])
 print(len(km))
 
-next = saeulen_schnell.assign(km=km).nsmallest(3, "km")
-print(next[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
+next_opt = saeulen_schnell.assign(km=km).drop_duplicates(subset=["Straße", "Hausnummer", "Ort"]).nsmallest(3, "km")
+print(next_opt[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
 
-naechste = saeulen_schnell.assign(km=km).nsmallest(3, "km")
-print(naechste[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
+# Nearest stations for all postal codes
+# Nearest stations for all postal codes
+ergebnis = {}
+for zeile in plz_mittel.itertuples():
+    km = entfernung_km(zeile.Breitengrad, zeile.Längengrad, saeulen_schnell["Breitengrad"], saeulen_schnell["Längengrad"])
+    next_opt = saeulen_schnell.assign(km=km).drop_duplicates(subset=["Straße", "Hausnummer", "Ort"]).nsmallest(3, "km")
+    ergebnis[zeile.Postleitzahl] = next_opt
+
+print(len(ergebnis))
