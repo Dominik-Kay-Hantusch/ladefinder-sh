@@ -26,7 +26,7 @@ print(plz_sh_filtered.shape)
 print(plz_sh_filtered["Postleitzahl"].nunique())
 
 # Check
-#print(plz_sh_filtered[plz_sh_filtered["Postleitzahl"] == "24941"])
+# print(plz_sh_filtered[plz_sh_filtered["Postleitzahl"] == "24941"])
 
 # Aggregate to one reference point per postal code (mean of all localities).
 # plz_sh_filtered keeps the individual localities for the optional place selection.
@@ -55,12 +55,12 @@ print(saeulen_alle.shape)
 saeulen_schnell = saeulen_alle[(saeulen_alle["Art der Ladeeinrichtung"] == "Schnellladeeinrichtung") & (saeulen_alle["Nennleistung Ladeeinrichtung [kW]"] >= 50)]
 print(saeulen_schnell.shape)
 
-# npy-test
+# NumPy test
 # print(np.sqrt(25))
 
-# Beeline to km
-# For such a small area like SH, Pythagoras is sufficient. 
-# For all of Germany, I probably would try to use the Haversine formula, because the 65 kilometers wouldn't be accurate everywhere.
+# Straight-line distance in km
+# For a small area like Schleswig-Holstein, Pythagoras is sufficient.
+# For all of Germany, I would use the Haversine formula, because 65 km per degree of longitude is not accurate everywhere.
 
 # Distance in km (Pythagoras, flat approximation for Schleswig-Holstein)
 def entfernung_km(breite1, laenge1, breite2, laenge2):
@@ -69,9 +69,9 @@ def entfernung_km(breite1, laenge1, breite2, laenge2):
     return np.sqrt(nord_sued ** 2 + ost_west ** 2)
 
 
-# test
-#print("Hamburg bis Lübeck in Km:")
-#print(entfernung_km(53.5511, 9.9937, 53.8655, 10.6866))
+# Test
+# print("Hamburg bis Lübeck in Km:")
+# print(entfernung_km(53.5511, 9.9937, 53.8655, 10.6866))
 
 
 # Nearest stations for a single postal code
@@ -84,7 +84,6 @@ print(len(km))
 next_opt = saeulen_schnell.assign(km=km).drop_duplicates(subset=["Straße", "Hausnummer", "Ort"]).nsmallest(3, "km")
 print(next_opt[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
 
-# Nearest stations for all postal codes
 # Nearest stations for all postal codes
 ergebnis = {}
 for zeile in plz_mittel.itertuples():
