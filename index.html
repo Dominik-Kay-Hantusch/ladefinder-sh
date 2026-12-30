@@ -13,27 +13,47 @@
     <button type="button" id="searchbutton">Jetzt finden</button>
  
     <p id="ausgabe"></p>
+    <ul id="liste"></ul>
     <script>
 
   const plz_index = {
-"24943": ["Testsäule 1, Musterweg 1", "Testsäule 2, Engely 1", "Testsäule 3, Frueum 4"],
-"24939": ["Testsäule 4, Maxdax 1", "Testsäule 5, Daxdex 1", "Testsäule 6, Ayasay 4"],
-"24941": ["Testsäule 7, Zunderfer 1", "Testsäule 8, Betteltel 1", "Testsäule 9, Schabernack 5b"]
+"24943": [
+  { name: "Testsäule 1", adresse: "Musterweg 1", km: "1,2" },
+  { name: "Testsäule 2", adresse: "Engely 1", km: "3,4" },
+  { name: "Testsäule 3", adresse: "Frueum 4", km: "5,8" }
+],
+"24939": [
+  { name: "Testsäule 4", adresse: "Maxdax 1", km: "0,9" },
+  { name: "Testsäule 5", adresse: "Daxdex 1", km: "2,7" },
+  { name: "Testsäule 6", adresse: "Ayasay 4", km: "4,1" }
+],
+"24941": [
+  { name: "Testsäule 7", adresse: "Zunderfer 1", km: "1,5" },
+  { name: "Testsäule 8", adresse: "Betteltel 1", km: "3,3" },
+  { name: "Testsäule 9", adresse: "Schabernack 5b", km: "6,2" }
+]
   };
   const searchbutton = document.getElementById("searchbutton");
   const ausgabe = document.getElementById("ausgabe");
+  const liste = document.getElementById("liste");
   const eingabefeld = document.getElementById("eingabe");
 
   searchbutton.addEventListener("click", function () {
     const plz = eingabefeld.value.trim();
     const treffer = plz_index[plz];
+    liste.textContent = "";
 
     if (plz.length !== 5) {
       ausgabe.textContent = "Bitte eine Postleitzahl mit 5 Ziffern eingeben.";
     } else if (treffer === undefined) {
       ausgabe.textContent = "Diese Postleitzahl kenne ich nicht. Bitte prüfen.";
     } else {
-      ausgabe.textContent = treffer;
+      ausgabe.textContent = "Ladesäulen für " + plz + ":";
+      for (const saeule of treffer) {
+        const zeile = document.createElement("li");
+        zeile.textContent = saeule.name + ", " + saeule.adresse + ", " + saeule.km + " km";
+        liste.appendChild(zeile);
+      }
     }
   });
 </script>
