@@ -25,7 +25,16 @@
   const eingabefeld = document.getElementById("eingabe");
 
   searchbutton.addEventListener("click", function () {
-    ausgabe.textContent = plz_index[eingabefeld.value];
+    const plz = eingabefeld.value.trim();
+    const treffer = plz_index[plz];
+
+    if (plz.length !== 5) {
+      ausgabe.textContent = "Bitte eine Postleitzahl mit 5 Ziffern eingeben.";
+    } else if (treffer === undefined) {
+      ausgabe.textContent = "Diese Postleitzahl kenne ich nicht. Bitte prüfen.";
+    } else {
+      ausgabe.textContent = treffer;
+    }
   });
 </script>
 </body>
