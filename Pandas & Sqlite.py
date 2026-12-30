@@ -68,6 +68,21 @@ def entfernung_km(breite1, laenge1, breite2, laenge2):
     ost_west = (laenge2 - laenge1) * 65
     return np.sqrt(nord_sued ** 2 + ost_west ** 2)
 
+
 # test
-print("Hamburg bis Lübeck in Km:")
-print(entfernung_km(53.5511, 9.9937, 53.8655, 10.6866))
+#print("Hamburg bis Lübeck in Km:")
+#print(entfernung_km(53.5511, 9.9937, 53.8655, 10.6866))
+
+
+# Nearest stations for a single postal code
+start = plz_mittel[plz_mittel["Postleitzahl"] == "24943"].iloc[0]
+print(start)
+
+km = entfernung_km(start["Breitengrad"], start["Längengrad"], saeulen_schnell["Breitengrad"], saeulen_schnell["Längengrad"])
+print(len(km))
+
+next = saeulen_schnell.assign(km=km).nsmallest(3, "km")
+print(next[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
+
+naechste = saeulen_schnell.assign(km=km).nsmallest(3, "km")
+print(naechste[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
