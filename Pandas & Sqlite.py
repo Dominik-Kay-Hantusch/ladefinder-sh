@@ -90,18 +90,24 @@ next_opt = saeulen_schnell.assign(km=km).drop_duplicates(subset=["Straße", "Hau
 print(next_opt[["Betreiber", "Straße", "Hausnummer", "Ort", "km"]].to_string())
 
 # Nearest stations for all postal codes
-ergebnis = {}
-for zeile in plz_mittel.itertuples():
-    km = entfernung_km(zeile.Breitengrad, zeile.Längengrad, saeulen_schnell["Breitengrad"], saeulen_schnell["Längengrad"])
-    next_opt = saeulen_schnell.assign(km=km).drop_duplicates(subset=["Straße", "Hausnummer", "Ort"]).nsmallest(3, "km")
-    liste = []
-    for saeule in next_opt.itertuples():
-        liste.append({"name": saeule.Name, "adresse": saeule.Adresse, "km": f"{saeule.km:.1f}".replace(".", ",")})
-    ergebnis[zeile.Postleitzahl] = liste
+def naechste_drei(saeulen):
+    ergebnis = {}
+    for zeile in plz_mittel.itertuples():
+        km = entfernung_km(zeile.Breitengrad, zeile.Längengrad, saeulen["Breitengrad"], saeulen["Längengrad"])
+        next_opt = saeulen.assign(km=km).drop_duplicates(subset=["Straße", "Hausnummer", "Ort"]).nsmallest(3, "km")
+        liste = []
+        for saeule in next_opt.itertuples():
+            liste.append({"name": saeule.Name, "adresse": saeule.Adresse, "km": f"{saeule.km:.1f}".replace(".", ",")})
+        ergebnis[zeile.Postleitzahl] = liste
+    return ergebnis
+
+ergebnis = naechste_drei(saeulen_schnell)
+ergebnis_notfall = naechste_drei(saeulen_alle)
 
 print(len(ergebnis))
 
 # Export for the website (works offline)
 inhalt = "const plz_index = " + json.dumps(ergebnis, ensure_ascii=False, indent=2) + ";"
+inhalt = inhalt + "\nconst plz_notfall = " + json.dumps(ergebnis_notfall, ensure_ascii=False, indent=2) + ";"
 (Path(__file__).parent / "daten.js").write_text(inhalt, encoding="utf-8")
 print(ergebnis["24943"])
