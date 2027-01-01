@@ -1022,7 +1022,7 @@ const plz_index = {
   "23542": [
     {
       "name": "Allego",
-      "adresse": "Moislinger Allee 56, 02355 Lübeck",
+      "adresse": "Moislinger Allee 56, 23558 Lübeck",
       "km": "0,3"
     },
     {
@@ -1100,7 +1100,7 @@ const plz_index = {
     },
     {
       "name": "Allego",
-      "adresse": "Moislinger Allee 56, 02355 Lübeck",
+      "adresse": "Moislinger Allee 56, 23558 Lübeck",
       "km": "0,8"
     }
   ],
@@ -1168,7 +1168,7 @@ const plz_index = {
     },
     {
       "name": "Allego",
-      "adresse": "Moislinger Allee 56, 02355 Lübeck",
+      "adresse": "Moislinger Allee 56, 23558 Lübeck",
       "km": "0,7"
     }
   ],
@@ -6892,7 +6892,7 @@ const plz_index = {
     },
     {
       "name": "EnBW mobility+ AG und Co.KG",
-      "adresse": "Emil-von-Behring-Str. 3, 22541 Brunsbüttel",
+      "adresse": "Emil-von-Behring-Str. 3, 25541 Brunsbüttel",
       "km": "1,3"
     },
     {
@@ -7436,7 +7436,7 @@ const plz_index = {
     },
     {
       "name": "EnBW mobility+ AG und Co.KG",
-      "adresse": "Emil-von-Behring-Str. 3, 22541 Brunsbüttel",
+      "adresse": "Emil-von-Behring-Str. 3, 25541 Brunsbüttel",
       "km": "5,7"
     },
     {
@@ -7509,7 +7509,7 @@ const plz_index = {
     },
     {
       "name": "EnBW mobility+ AG und Co.KG",
-      "adresse": "Emil-von-Behring-Str. 3, 22541 Brunsbüttel",
+      "adresse": "Emil-von-Behring-Str. 3, 25541 Brunsbüttel",
       "km": "7,3"
     }
   ],
@@ -9813,7 +9813,7 @@ const plz_notfall = {
   "23542": [
     {
       "name": "Allego",
-      "adresse": "Moislinger Allee 56, 02355 Lübeck",
+      "adresse": "Moislinger Allee 56, 23558 Lübeck",
       "km": "0,3"
     },
     {
@@ -13434,7 +13434,7 @@ const plz_notfall = {
   "24784": [
     {
       "name": "nonoxx pro",
-      "adresse": "Dorfstr. 60, 24748 Westerrönfeld",
+      "adresse": "Dorfstr. 60, 24784 Westerrönfeld",
       "km": "0,2"
     },
     {
@@ -13699,7 +13699,7 @@ const plz_notfall = {
     },
     {
       "name": "nonoxx pro",
-      "adresse": "Dorfstr. 60, 24748 Westerrönfeld",
+      "adresse": "Dorfstr. 60, 24784 Westerrönfeld",
       "km": "2,7"
     }
   ],
@@ -17439,7 +17439,7 @@ const plz_notfall = {
     },
     {
       "name": "ecar Northtec",
-      "adresse": "Reitweg 2, 25839 Alkersum",
+      "adresse": "Reitweg 2, 25938 Alkersum",
       "km": "2,1"
     }
   ],
