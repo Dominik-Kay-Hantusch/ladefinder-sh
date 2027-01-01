@@ -32,7 +32,9 @@ Für die Entfernung reicht mir hier der gute alte Pythagoras, denn Schleswig-Hol
 
 ## Was mir in den Daten aufgefallen ist
 
-Beim Prüfen mit SQL blieben fünf Säulen übrig, deren Postleitzahl es in Schleswig-Holstein gar nicht gibt. Aus `23558` war zum Beispiel `02355` geworden. Ich habe sie mit den Säulen in der Nachbarschaft verglichen und korrigiert. Die Korrekturen stehen offen im Code, damit man sie nachvollziehen kann. Der KI waren diese fünf schon aus einer Vorprüfung bekannt.
+Beim Prüfen mit SQL blieben fünf Säulen übrig, deren Postleitzahl es in Schleswig-Holstein gar nicht gibt. Aus `23558` war zum Beispiel `02355` geworden. Ich habe sie mit den Säulen in der Nachbarschaft verglichen und in Python von Hand korrigiert. Die Korrekturen stehen offen im Code, damit man sie nachvollziehen kann. Der KI waren diese fünf schon aus einer Vorprüfung bekannt.
+
+Bei deutlich mehr Fällen hätte ich das nicht von Hand gemacht, sondern mittels einer zusätzlichen Liste aller Orte und ihrer Postleitzahlen abgeglichen.
 
 ## Was der Ladefinder nicht kann
 
