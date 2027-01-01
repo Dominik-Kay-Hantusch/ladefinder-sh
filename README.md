@@ -4,6 +4,10 @@
 
 ![Ladefinder SH mit den drei nächsten Schnellladern für die Postleitzahl 24943](screenshots/suche.png)
 
+<img src="screenshots/handy.png" width="280" alt="Dieselben Treffer in Handybreite">
+
+[So sah die Seite vorher aus](screenshots/suche_vorher.png)
+
 Für etwas Kontext wurde aus diesem Projekt für mich eine besondere Fallstudie mit erfundener Kundin, gespielt von einer KI. Die Ladesäulen sind echt.
 
 ## Ausprobieren
@@ -51,7 +55,7 @@ Bei deutlich mehr Fällen hätte ich das nicht von Hand gemacht, sondern mittels
 
 **Von der KI (Claude):** die GUI-Gestaltung aus dem minimalistischen Grundgerüst heraus in zwei Darstellungen (ausgesucht habe ich sie), Anpassungen für Tastatur und Screenreader, Vorschläge für die Texte auf der Seite (freigegeben von mir), die Ausgabe als Liste, der Filter auf Schleswig-Holstein, die Abfrage für falsche Postleitzahlen vorgeschlagen (ich habe sie angepasst), der Notfall-Schalter und die Enter-Taste (von mir in Auftrag gegeben), die Ordnerpfade und der Export nach `daten.js`.
 
-**Geprüft am 01.01.2027:** Claude hat alle 517 Postleitzahlen mit und ohne Notfall-Knopf automatisch durchklicken lassen, in beiden Darstellungen, in Chromium und Firefox, ohne Internet. Jede zeigte die drei Säulen, die in den Daten stehen.
+**Geprüft am 01.01.2027:** Claude hat alle 517 Postleitzahlen mit und ohne Notfall-Knopf automatisch durchklicken lassen, in beiden Darstellungen, in Chromium und Firefox, ohne Internet. Jede zeigte die drei Säulen, die in den Daten stehen. Ich habe die Seite außerdem selbst als Testperson geprüft: mit dem Handy, mit Safari und mit dem Windows-Laptop.
 
 ## Womit ich weitermachen möchte
 
