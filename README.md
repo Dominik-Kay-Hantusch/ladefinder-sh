@@ -2,19 +2,27 @@
 
 **Das Telefon klingelt, ein E-Auto muss laden: Wo sind die drei nächsten Ladesäulen?**
 
-![Ladefinder SH mit den drei nächsten Schnellladern für die Postleitzahl 24943](screenshots/suche.png)
-
-<img src="screenshots/handy.png" width="280" alt="Dieselben Treffer in Handybreite">
-
-[So sah die Seite vorher aus](screenshots/suche_vorher.png)
-
 Für etwas Kontext wurde aus diesem Projekt für mich eine besondere Fallstudie mit erfundener Kundin, gespielt von einer KI. Die Ladesäulen sind echt.
 
 ## Ausprobieren
 
 Repository über **Code → Download ZIP** herunterladen, entpacken, `index.html` doppelklicken. Installieren muss man nichts, Internet braucht man danach auch nicht mehr. Zum Testen passt zum Beispiel die `24943`, das ist Flensburg.
 
+## So sieht die Seite aus
+
+In beiden Bildern läuft dieselbe Suche nach `24943`, links am PC und rechts in Handybreite.
+
+**Wegweiser:** So startet die Seite. Die Farben kennt man von der Straße: Blau bringt schnell ans Ziel, Gelb dauert länger.
+
+![Wegweiser: blaue Tafel mit den drei nächsten Schnellladern für die Postleitzahl 24943, links am PC, rechts in Handybreite](screenshots/wegweiser.png)
+
 Ganz unten auf der Seite steckt unter „Darstellung“ noch eine schlichte Fassung mit Textmarker. Dieser Wechsel zur minimalistischen Darstellung war mir wichtig, damit zum Beispiel Leute mit ADHS den Fokus besser behalten können. Bei einem echten Unternehmen würde ich die Ansicht passend zum Kunden auswählen, je nachdem, wie es strukturiert ist, wofür es steht und wie es bisher arbeitet: entweder minimalistisch, damit man sich einfacher konzentrieren kann, oder thematisch passend ausgestaltet, damit sich der Kunde schnell mit der Seite anfreundet und Spannung und Angst abbaut.
+
+**Textmarker:** Schwarz auf Weiß, ohne Drumherum. Markiert ist immer, was als Nächstes am Telefon gesagt wird.
+
+![Textmarker: dieselben drei Treffer auf weißem Grund, die Adressen gelb markiert, links am PC, rechts in Handybreite](screenshots/textmarker.png)
+
+[So sah die Seite vorher aus](screenshots/suche_vorher.png)
 
 ## Der Auftrag in fünf Sätzen
 
@@ -48,6 +56,7 @@ Bei deutlich mehr Fällen hätte ich das nicht von Hand gemacht, sondern mittels
 - **Fahrstrecke:** Die Kilometer sind Luftlinie ab der Mitte der Postleitzahl. Mit dem Auto ist es weiter.
 - **Über die Landesgrenze schauen:** Säulen in Hamburg, Niedersachsen, Mecklenburg-Vorpommern oder Dänemark fehlen, auch wenn sie näher wären.
 - **Aktuell bleiben:** Die Daten sind vom 08.12.2026 und ändern sich nicht von allein.
+- **Überall die richtige Mitte treffen:** Bei mindestens sechs Postleitzahlen liegt der Mittelpunkt von GeoNames falsch, zum Beispiel bei `23570` in Travemünde. Dort zeigt die Seite Säulen aus der Lübecker Innenstadt.
 
 ## Was von mir ist und was von der KI
 
