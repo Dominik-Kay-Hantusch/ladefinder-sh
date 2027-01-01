@@ -10,6 +10,8 @@ Für etwas Kontext wurde aus diesem Projekt für mich eine besondere Fallstudie 
 
 Repository über **Code → Download ZIP** herunterladen, entpacken, `index.html` doppelklicken. Installieren muss man nichts, Internet braucht man danach auch nicht mehr. Zum Testen passt zum Beispiel die `24943`, das ist Flensburg.
 
+Ganz unten auf der Seite steckt unter „Darstellung“ noch eine schlichte Fassung mit Textmarker. Dieser Wechsel zur minimalistischen Darstellung war mir wichtig, damit zum Beispiel Leute mit ADHS den Fokus besser behalten können. Bei einem echten Unternehmen würde ich die Ansicht passend zum Kunden auswählen, je nachdem, wie es strukturiert ist, wofür es steht und wie es bisher arbeitet: entweder minimalistisch, damit man sich einfacher konzentrieren kann, oder thematisch passend ausgestaltet, damit sich der Kunde schnell mit der Seite anfreundet und Spannung und Angst abbaut.
+
 ## Der Auftrag in fünf Sätzen
 
 Das Tool ist für eine Person, die mit Technik wenig am Hut hat und an einem festen Arbeitsplatz im Büro sitzt. Gebraucht wird es, wenn das Telefon klingelt, ein E-Auto laden muss und schnell klar sein soll, wo das geht. Eingegeben wird die Postleitzahl, heraus kommen die drei nächsten Ladesäulen mit Adresse. Das Ganze soll unkompliziert sein, zuverlässig auch ohne Internet laufen und die Daten auf Knopfdruck zeigen. Ob eine Säule gerade besetzt ist, kann es nicht sagen.
@@ -47,9 +49,9 @@ Bei deutlich mehr Fällen hätte ich das nicht von Hand gemacht, sondern mittels
 
 **Von mir:** das Gespräch mit Maren und alle Entscheidungen daraus, die Suche in JavaScript, die Datenaufbereitung in Python und die SQL-Abfragen. Auch die Frage, ob jemand über das Eingabefeld Code einschleusen könnte, kam von mir. Per XSS geht das nicht. Die Seite zeigt alles nur als Text an.
 
-**Von der KI (Claude):** die GUI-Gestaltung aus dem minimalistischen Grundgerüst heraus, die Ausgabe als Liste, der Filter auf Schleswig-Holstein, die Abfrage für falsche Postleitzahlen vorgeschlagen (ich habe sie angepasst), der Notfall-Schalter und die Enter-Taste (von mir in Auftrag gegeben), die Ordnerpfade und der Export nach `daten.js`.
+**Von der KI (Claude):** die GUI-Gestaltung aus dem minimalistischen Grundgerüst heraus in zwei Darstellungen (ausgesucht habe ich sie), Anpassungen für Tastatur und Screenreader, Vorschläge für die Texte auf der Seite (freigegeben von mir), die Ausgabe als Liste, der Filter auf Schleswig-Holstein, die Abfrage für falsche Postleitzahlen vorgeschlagen (ich habe sie angepasst), der Notfall-Schalter und die Enter-Taste (von mir in Auftrag gegeben), die Ordnerpfade und der Export nach `daten.js`.
 
-**Geprüft am 01.01.2027:** Claude hat alle 517 Postleitzahlen in beiden Ansichten automatisch durchklicken lassen, ohne Internet. Jede zeigte die drei Säulen, die in den Daten stehen.
+**Geprüft am 01.01.2027:** Claude hat alle 517 Postleitzahlen mit und ohne Notfall-Knopf automatisch durchklicken lassen, in beiden Darstellungen, in Chromium und Firefox, ohne Internet. Jede zeigte die drei Säulen, die in den Daten stehen.
 
 ## Womit ich weitermachen möchte
 

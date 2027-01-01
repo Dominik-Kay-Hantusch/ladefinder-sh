@@ -1,121 +1,326 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" id="textmarker">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ladefinder SH</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23004f8c'/%3E%3Cpath d='M18 4 8 18h6l-2 10 12-15h-7z' fill='%23fff'/%3E%3C/svg%3E">
     <style>
+      /* Wie auf deutschen Straßen: Blau bringt schnell ans Ziel, Gelb dauert länger. */
       :root {
-        --tinte: #16302b;
-        --leise: #52665f;
-        --grund: #eef3f0;
-        --karte: #ffffff;
-        --linie: #cfdad5;
-        --akzent: #0b6b50;
-        --warnung: #7a3e00;
-        --warngrund: #fff1dc;
+        --blau: #004f8c;
+        --gelb: #ffc800;
+        --schwarz: #14181b;
+        --weiss: #ffffff;
+        --grund: #e6ebef;
+      }
+
+      /* Bahnschrift ist die Schrift der Verkehrsschilder und auf Windows schon installiert. Ohne Korrektur sitzt sie in Feld und Knöpfen zu hoch. */
+      @font-face {
+        font-family: Schild;
+        src: local("Bahnschrift");
+        font-weight: 300 700;
+        ascent-override: 97%;
+        descent-override: 25%;
+        line-gap-override: 0%;
       }
 
       * { box-sizing: border-box; }
       [hidden] { display: none !important; }
 
-      body {
-        margin: 0;
-        padding: 2.5rem 1rem;
-        background: var(--grund);
-        color: var(--tinte);
-        font: 1.125rem/1.5 "Segoe UI", system-ui, sans-serif;
+      :focus-visible {
+        outline: 0.25rem solid var(--schrift, var(--schwarz));
+        outline-offset: 0.1875rem;
+        scroll-margin: 0.5rem; /* Auch der Rahmen soll ganz ins Bild rollen */
       }
 
-      main { max-width: 40rem; margin: 0 auto; }
-      h1 { margin: 0 0 1.5rem; font-size: 2rem; line-height: 1.2; }
-      label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+      body {
+        margin: 0;
+        padding: clamp(0.5rem, min(3vw, 4vh), 2.5rem) 0.5rem 2rem;
+        background: var(--grund);
+        color: var(--schwarz);
+        font: 1.125rem/1.45 Schild, system-ui, sans-serif;
+        overflow-wrap: anywhere;
+        text-wrap: pretty;
+        overflow-anchor: none; /* Sonst schiebt der Browser die Warnung beim Umschalten nach oben aus dem Bild */
+      }
+
+      /* Die Tafel: Die weiße Linie am Rand haben Wegweiser auch */
+      main {
+        --farbe: var(--blau);
+        --schrift: var(--weiss);
+        --abzweig: var(--gelb);
+        --abzweig-schrift: var(--schwarz);
+        max-width: 50rem;
+        margin: 0 auto;
+        padding: clamp(1.375rem, 4vw, 2.25rem) clamp(1.25rem, 5vw, 2.5rem);
+        border-radius: 1rem;
+        outline: 0.1875rem solid var(--schrift);
+        outline-offset: -0.5625rem;
+        background: var(--farbe);
+        color: var(--schrift);
+        text-wrap: balance;
+      }
+
+      /* Notfall an: Die ganze Tafel wird gelb */
+      main:has(#warnung:not([hidden])) {
+        --farbe: var(--gelb);
+        --schrift: var(--schwarz);
+        --abzweig: var(--blau);
+        --abzweig-schrift: var(--weiss);
+      }
+
+      /* Markierten Text auf beiden Tafeln gut erkennen, zum Beispiel beim Kopieren einer Adresse */
+      main ::selection { background: var(--abzweig); color: var(--abzweig-schrift); }
+
+      .piktogramm { float: right; width: clamp(3rem, 14vw, 4.5rem); margin: 0 0 0.5rem 1rem; }
+      h1 { margin: 0 0 0.75rem; font-size: 1.125rem; font-weight: 400; }
+      main label { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+      #hinweis { margin: 0.25rem 0 0.625rem; font-size: 1rem; }
 
       .suche { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
-      input {
-        flex: 1 1 12rem;
-        min-width: 0;
-        padding: 0.75rem 1rem;
-        border: 2px solid var(--leise);
+      #eingabe, button {
+        min-height: 3.5rem;
+        padding: 0.5rem 0.875rem;
+        border: 0.125rem solid var(--schwarz);
         border-radius: 0.5rem;
-        background: var(--karte);
-        color: inherit;
-        font: inherit;
-        font-size: 1.375rem;
-      }
-
-      button {
-        padding: 0.75rem 1.5rem;
-        border: 2px solid var(--akzent);
-        border-radius: 0.5rem;
-        background: var(--akzent);
-        color: #ffffff;
         font: inherit;
         font-weight: 600;
-        cursor: pointer;
+        line-height: 1.2;
       }
 
-      button:hover { background: #084f3b; }
-      input:focus-visible, button:focus-visible { outline: 3px solid #e09b2d; outline-offset: 2px; }
+      #eingabe {
+        flex: 9 1 10.5rem;
+        min-width: 0;
+        max-width: 17rem;
+        background: var(--weiss);
+        color: var(--schwarz);
+        font-size: 1.75rem;
+        letter-spacing: 0.04em;
+        appearance: textfield; /* Safari zeichnet Suchfelder sonst auf eigene Art */
+      }
 
-      #ausgabe { margin: 2rem 0 0.75rem; font-size: 1.25rem; font-weight: 600; }
+      button { border-color: var(--schrift); background: var(--schwarz); color: var(--weiss); cursor: pointer; }
+      button:hover { text-decoration: underline; text-decoration-thickness: 0.125rem; text-underline-offset: 0.25em; }
+
+      #ausgabe { margin: 1.125rem 0 0.625rem; font-size: 1.25rem; font-weight: 400; }
       #ausgabe:empty { display: none; }
 
-      #warnung {
-        margin: 0 0 1rem;
-        padding: 0.75rem 1rem;
-        border-left: 0.375rem solid var(--warnung);
-        background: var(--warngrund);
-        color: var(--warnung);
+      /* Zusatzschild: weiß mit schwarzem Rand, für die Warnung und für falsche Eingaben */
+      #warnung, main:has(#liste:empty) #ausgabe:not(:empty) {
+        display: flex;
+        align-items: center;
+        gap: 0.875rem;
+        margin: 0 0 0.875rem;
+        padding: 0.625rem 1rem 0.625rem 0.875rem;
+        border: 0.125rem solid var(--schwarz);
+        border-radius: 0.5rem;
+        background: var(--weiss);
+        color: var(--schwarz);
+        font-size: 1.125rem;
         font-weight: 600;
       }
 
-      #liste { margin: 0; padding: 0; list-style: none; }
+      #warnung::before, main:has(#liste:empty) #ausgabe:not(:empty)::before {
+        content: "";
+        flex: none;
+        width: 2.25rem;
+        height: 2.025rem;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 3 37 33H3z' fill='%23fff' stroke='%23c1121c' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M20 13v9M20 26v3' stroke='%2314181b' stroke-width='3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+
+      main:has(#liste:empty) #ausgabe:not(:empty) { margin: 1.25rem 0 0; }
+
+      #liste { margin: 0; padding: 0; text-wrap: pretty; }
 
       #liste li {
         display: grid;
         grid-template-columns: 1fr auto;
-        gap: 0 1rem;
-        margin-bottom: 0.75rem;
-        padding: 1rem 1.25rem;
-        border: 1px solid var(--linie);
-        border-radius: 0.5rem;
-        background: var(--karte);
+        gap: 0 1.5rem;
+        align-items: baseline;
+        padding: 0.625rem 0 0.6875rem;
+        border-top: 0.125rem solid var(--schrift);
       }
 
-      .adresse { font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
-      .km { font-size: 1.25rem; font-weight: 600; white-space: nowrap; color: var(--akzent); }
-      .name { grid-column: 1 / -1; color: var(--leise); overflow-wrap: anywhere; }
+      /* Die Adresse wird am Telefon vorgelesen und ist deshalb das Größte auf der Tafel */
+      .adresse, .km { font-size: clamp(1.25rem, 6.2vw, 1.75rem); line-height: 1.25; }
+      .adresse { font-weight: 600; }
+      .km { white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .name { grid-column: 1 / -1; }
 
-      #notfallbutton { margin-top: 0.5rem; background: transparent; color: var(--warnung); border-color: var(--warnung); }
-      #notfallbutton:hover { background: var(--warngrund); }
+      /* Abzweig in der Farbe der Tafel, zu der er führt, mit Pfeil wie auf Wegweisern */
+      #notfallbutton { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.25rem; border-color: var(--abzweig-schrift); background: var(--abzweig); color: var(--abzweig-schrift); text-align: left; }
 
-      footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: 1rem; }
-      footer p { margin: 0 0 0.5rem; }
+      #notfallbutton::after {
+        content: "";
+        flex: none;
+        width: 1.375rem;
+        height: 1.375rem;
+        margin-left: auto;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12h18M12.5 4l8 8-8 8' fill='none' stroke='%23000' stroke-width='3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+      }
+
+      main:has(#warnung:not([hidden])) #notfallbutton::after { order: -1; margin: 0; transform: scaleX(-1); }
+
+      footer {
+        max-width: 50rem;
+        margin: 1.5rem auto 0;
+        padding: 0 clamp(1.25rem, 5vw, 2.5rem);
+        font-size: 1rem;
+      }
+
+      footer p { margin: 0 0 0.5rem; break-inside: avoid; }
+      .grenzen { columns: 18rem; column-gap: 2rem; margin-bottom: 0.5rem; font-size: 1.125rem; }
+      a { color: inherit; white-space: nowrap; }
+
+      /* Wechsel zur schlichten Darstellung und zurück, steht aufgeklappt in derselben Zeile */
+      details { display: flow-root; }
+      summary { float: left; margin-right: 1rem; cursor: pointer; }
+      summary, details a { padding: 0.25rem 0; }
+      details a { display: inline-block; white-space: normal; }
+      a[href="#wegweiser"] { display: none; }
+
+      @media (max-width: 30rem) {
+        main label { max-width: 13rem; }
+        #eingabe { max-width: none; }
+        #searchbutton { flex: 1 1 auto; }
+        #liste li { padding: 0.5rem 0 0.5625rem; }
+        #notfallbutton { width: 100%; }
+      }
+
+      /* Sehr große Schrift am Handy: untereinander statt in schmalen Spalten */
+      @media (max-width: 15rem) {
+        body { padding-inline: 0.25rem; }
+        main, footer { padding-inline: 1rem; }
+        #eingabe { padding: 0.5rem; font-size: 1.25rem; }
+        .piktogramm, #notfallbutton::after, #warnung::before, main:has(#liste:empty) #ausgabe:not(:empty)::before { display: none; }
+        #liste li { grid-template-columns: 1fr; }
+      }
+
+      @media (forced-colors: active) { #notfallbutton::after { background: ButtonText; } }
+
+      /* Schlichte Darstellung: gilt, sobald #textmarker am Ende der Adresse steht. Der Link dafür steckt ganz unten auf der Seite.
+         Markiert ist immer, was als Nächstes am Telefon gesagt wird. */
+      #textmarker:target {
+        --grund: var(--weiss);
+        --leise: #565c66;
+        --rand: 7rem; /* links, für die Kilometer */
+
+        & body { padding: clamp(0.75rem, min(5vw, 5vh), 4rem) 1rem 2rem; font-family: system-ui, sans-serif; }
+        & main, & footer { padding: 0; }
+
+        & main {
+          --farbe: #ffe83d;
+          --schrift: var(--schwarz);
+          --abzweig: var(--weiss);
+          --abzweig-schrift: var(--schwarz);
+          outline: none;
+          background: none;
+        }
+
+        & main:has(#warnung:not([hidden])) { --farbe: #ffb454; }
+        & main ::selection { background: var(--schwarz); color: var(--weiss); }
+        & .piktogramm, & #notfallbutton::after, & #warnung::before, & main:has(#liste:empty) #ausgabe:not(:empty)::before { display: none; }
+
+        & h1, & #ausgabe { font-size: 1.125rem; font-weight: 600; }
+        & main label { font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.45; }
+        & main label, & .adresse, & #warnung { font-family: "Sitka Text", Charter, "Iowan Old Style", "Noto Serif", Georgia, serif; font-weight: 400; font-variant-numeric: lining-nums; }
+        & footer { margin-top: 2.5rem; }
+        & a[href="#textmarker"] { display: none; }
+        & a[href="#wegweiser"] { display: inline-block; }
+        & #hinweis, & .name, & footer { color: var(--leise); }
+        & [role="status"] { margin: 1.25rem 0 1rem; }
+
+        /* Der Markerstrich läuft zeilenweise mit, auch bei Umbruch */
+        & main label, & .adresse, & #warnung, & main:has(#liste:empty) #ausgabe:not(:empty) {
+          display: inline;
+          margin: 0 0 0 -0.28em;
+          padding: 0.06em 0.28em;
+          border: 0;
+          border-radius: 0.12em 0.4em 0.18em 0.32em;
+          background: var(--farbe);
+          -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+        }
+
+        /* Ist die Frage beantwortet, wandert der Marker zu den Adressen */
+        & main:has(#liste li) label { background: none; }
+        & main:has(#liste:empty) #ausgabe:not(:empty) { background: #ffb9cc; line-height: 1.7; }
+        & #ausgabe { margin: 0 0 0.75rem; }
+        & #warnung { font-size: 1.25rem; line-height: 1.5; }
+
+        & #liste { text-wrap: balance; }
+        & #liste li { display: block; position: relative; padding: 0 0 0.875rem var(--rand); border: 0; }
+        & .adresse, & .km { line-height: 2.625rem; }
+        & .km { position: absolute; top: -0.0625rem; left: 0; font-size: 1.25rem; }
+        & .name { display: block; }
+
+        @media (max-width: 30rem) {
+          --rand: 4.75rem;
+          & .adresse, & .km { font-size: 1.25rem; line-height: 1.875rem; }
+          & .km { font-size: 1rem; }
+          & br { display: none; }
+        }
+
+        @media (max-width: 15rem) {
+          --rand: 0rem;
+          & .km { display: block; position: static; }
+        }
+
+        /* Am PC stehen die Kilometer links außerhalb des Textes */
+        @media (min-width: 64rem) {
+          & main, & footer { max-width: 57rem; padding-left: var(--rand); }
+          & #liste { margin-left: calc(-1 * var(--rand)); }
+        }
+
+        @media (forced-colors: active) {
+          & .adresse, & #warnung, & main:has(#liste:empty) #ausgabe:not(:empty) { forced-color-adjust: none; background: Mark; color: MarkText; }
+        }
+      }
     </style>
 </head>
-<body>
+<body id="wegweiser">
   <main>
-    <h1>Willkommen im Ladefinder SH</h1>
+    <svg class="piktogramm" viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="5" fill="#fff"/>
+      <path d="M9 41V10a3 3 0 0 1 3-3h13a3 3 0 0 1 3 3v31h2v2H7v-2zM20 12l-7 13h5l-2 10 8-14h-5z" fill="#14181b" fill-rule="evenodd"/>
+      <path d="M28 24h3a3 3 0 0 1 3 3v7a3.5 3.5 0 0 0 7 0V19l-5-5" fill="none" stroke="#14181b" stroke-width="2.5"/>
+    </svg>
+    <h1>Ladefinder SH</h1>
 
     <label for="eingabe">Wo befindet sich das Auto gerade?</label>
-    <div class="suche">
-      <input type="text" id="eingabe" placeholder="PLZ hier eingeben..." inputmode="numeric" autocomplete="off"/>
+    <p id="hinweis">Postleitzahl in Schleswig-Holstein, 5 Ziffern</p>
+    <search class="suche">
+      <input type="search" id="eingabe" inputmode="numeric" autocomplete="off" aria-describedby="hinweis ausgabe" autofocus>
       <button type="button" id="searchbutton">Jetzt finden</button>
+    </search>
+
+    <!-- Bleibt immer im Dokument, damit Screenreader jede Änderung ansagen -->
+    <div role="status">
+      <h2 id="ausgabe"></h2>
+      <p id="warnung" hidden>Achtung: Hier können auch langsame Säulen dabei sein. <br>Das Laden kann mehrere Stunden dauern.</p>
     </div>
-
-    <p id="ausgabe" role="status"></p>
-    <p id="warnung" hidden>Achtung: Hier sind auch langsame Säulen dabei. Das Laden kann mehrere Stunden dauern.</p>
-    <ul id="liste"></ul>
+    <ol id="liste" aria-labelledby="ausgabe"></ol>
     <button type="button" id="notfallbutton" hidden></button>
+  </main>
 
-    <footer>
+  <footer>
+    <div class="grenzen">
       <p>Die Entfernung ist Luftlinie ab der Mitte der Postleitzahl. Der Weg mit dem Auto ist länger.</p>
       <p>Ob eine Säule gerade frei ist, weiß diese Seite nicht.</p>
-      <p>Stand der Ladesäulen: 08.12.2026. Quellen: Bundesnetzagentur (Ladesäulenregister) und GeoNames (Postleitzahlen), beide CC BY 4.0, bearbeitet.</p>
-    </footer>
-  </main>
+      <p>Schnell heißt hier: ab 50 kW.</p>
+      <p>Säulen in Hamburg, Niedersachsen, Mecklenburg-Vorpommern oder Dänemark fehlen, auch wenn sie näher wären.</p>
+    </div>
+    <p>Stand der Ladesäulen: 08.12.2026. Quellen: Bundesnetzagentur (Ladesäulenregister) und GeoNames (Postleitzahlen), beide <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>, bearbeitet.</p>
+    <!-- #textmarker ist die ganze Seite (html), #wegweiser ihr Anfang (body): Nach dem Wechsel steht man oben, und Tab führt ins Feld -->
+    <details>
+      <summary>Darstellung</summary>
+      <a href="#textmarker">Schlicht, mit Textmarker</a>
+      <a href="#wegweiser">Normal, wie ein Wegweiser</a>
+    </details>
+  </footer>
 
     <script src="daten.js"></script>
     <script>
